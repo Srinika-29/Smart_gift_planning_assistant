@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giftie — Cute Gift Planning Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Fredoka for cute, rounded typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: '#F9EFF3',
+                        blushDark: '#F2DCE5',
+                        coral: '#E04F5F',
+                        coralHover: '#CC3E4E',
+                        berry: '#591C3B',
+                        berryLight: '#8C4A6B',
+                        lilac: '#C39BB0',
+                        cream: '#FFFBFD'
+                    },
+                    fontFamily: {
+                        heading: ['Fredoka', 'sans-serif'],
+                        body: ['Quicksand', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top left, #FFF5F8 0%, #FDF2F7 50%, #FCEBF2 100%);
+            color: #4A2538;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-cute {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Cute Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F9EFF3;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E5B8CB;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E04F5F;
+        }
+        /* Floating Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+        /* Pop Animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 10px;
+            border-radius: 999px;
+            background: #F2DCE5;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #E04F5F;
+            border: 3px solid #fff;
+            box-shadow: 0 3px 8px rgba(224, 79, 95, 0.4);
+            margin-top: -7px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .step-card {
+            background: #F9EFF3;
+            border: 2px solid transparent;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(89, 28, 59, 0.12);
+        }
+        .step-card.active {
+            border-color: #E04F5F;
+            background: #FFFFFF;
+            box-shadow: 0 14px 28px -8px rgba(224, 79, 95, 0.22);
+        }
+        .pill-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .pill-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-coral selection:text-white">
+
+    <!-- Floating Cute Toast Notification -->
+    <div id="toast" class="fixed top-5 right-5 z-50 hidden items-center gap-3 bg-berry text-white px-5 py-3.5 rounded-2xl shadow-xl border-2 border-pink-200 pop-in">
+        <span id="toast-icon" class="text-xl">✨</span>
+        <span id="toast-msg" class="font-semibold text-sm">Saved!</span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/75 border-b border-pink-100">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-md shadow-coral/30 animate-float">
+                    <i class="fa-solid fa-gift text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-bold text-berry tracking-tight">Giftie</h1>
+                        <span class="text-xs bg-blushDark text-berry font-bold px-2.5 py-0.5 rounded-full">6-Step Planner ✨</span>
+                    </div>
+                    <p class="text-xs text-berryLight font-semibold">Cute & Smart Gift Assistant</p>
+                </div>
+            </div>
+
+            <!-- Saved People Switcher -->
+            <div class="flex items-center gap-2 overflow-x-auto max-w-full py-1" id="profile-switcher">
+                <!-- Dynamically populated pills -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 pt-6">
+
+        <!-- 6-STEP VISUAL OVERVIEW GRID (Directly modeled on the reference image) -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-berryLight flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-coral"></i> Tap any step to jump
+                </span>
+                <span id="active-person-badge" class="text-xs font-bold bg-white text-berry px-3 py-1 rounded-full shadow-sm border border-pink-100">
+                    Planning for: Ananya 💖
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5" id="step-cards-container">
+                <!-- Step 1 -->
+                <button onclick="goToStep(1)" id="nav-step-1" class="step-card active text-left p-4 rounded-3xl relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-calendar-days text-lg"></i>
+                        </div>
+                        <span class="font-cute text-3xl font-bold text-lilac/80">1</span>
+                    </div>
+                    <h3 class="font-cute text-base font-bold text-berry leading-snug">Add events</h3>
+                    <p class="text-xs text-berryLight mt-0.5 leading-tight">Name, occasion, date & bond</p>
+                </button>
+
+                <!-- Step 2 -->
+                <button onclick="goToStep(2)" id="nav-step-2" class="step-card text-left p-4 rounded-3xl relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-heart text-lg"></i>
+                        </div>
+                        <span class="font-cute text-3xl font-bold text-lilac/80">2</span>
+                    </div>
+                    <h3 class="font-cute text-base font-bold text-berry leading-snug">Preferences</h3>
+                    <p class="text-xs text-berryLight mt-0.5 leading-tight">Hobbies, colors & budget</p>
+                </button>
+
+                <!-- Step 3 -->
+                <button onclick="goToStep(3)" id="nav-step-3" class="step-card text-left p-4 rounded-3xl relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-bell text-lg"></i>
+                        </div>
+                        <span class="font-cute text-3xl font-bold text-lilac/80">3</span>
+                    </div>
+                    <h3 class="font-cute text-base font-bold text-berry leading-snug">Smart reminder</h3>
+                    <p class="text-xs text-berryLight mt-0.5 leading-tight">A nudge 1 week before</p>
+                </button>
+
+                <!-- Step 4 -->
+                <button onclick="goToStep(4)" id="nav-step-4" class="step-card text-left p-4 rounded-3xl relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-gift text-lg"></i>
+                        </div>
+                        <span class="font-cute text-3xl font-bold text-lilac/80">4</span>
+                    </div>
+                    <h3 class="font-cute text-base font-bold text-berry leading-snug">Gift ideas</h3>
+                    <p class="text-xs text-berryLight mt-0.5 leading-tight">Matched to taste & budget</p>
+                </button>
+
+                <!-- Step 5 -->
+                <button onclick="goToStep(5)" id="nav-step-5" class="step-card text-left p-4 rounded-3xl relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-cart-shopping text-lg"></i>
+                        </div>
+                        <span class="font-cute text-3xl font-bold text-lilac/80">5</span>
+                    </div>
+                    <h3 class="font-cute text-base font-bold text-berry leading-snug">Where to buy</h3>
+                    <p class="text-xs text-berryLight mt-0.5 leading-tight">Amazon, Meesho & dates</p>
+                </button>
+
+                <!-- Step 6 -->
+                <button onclick="goToStep(6)" id="nav-step-6" class="step-card text-left p-4 rounded-3xl relative overflow-hidden group">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-11 h-11 rounded-full bg-coral text-white flex items-center justify-center shadow-sm group-hover:scale-110 transition">
+                            <i class="fa-solid fa-truck-fast text-lg"></i>
+                        </div>
+                        <span class="font-cute text-3xl font-bold text-lilac/80">6</span>
+                    </div>
+                    <h3 class="font-cute text-base font-bold text-berry leading-snug">Delivery plan</h3>
+                    <p class="text-xs text-berryLight mt-0.5 leading-tight">Arrives early, zero stress</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- ACTIVE STEP WORKSPACE -->
+        <section class="bg-white rounded-[2rem] shadow-xl shadow-berry/5 border-2 border-pink-100 p-6 sm:p-8 relative overflow-hidden">
+
+            <!-- STEP 1: ADD EVENTS -->
+            <div id="step-panel-1" class="step-panel pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-berry">Who are we celebrating? 🎉</h2>
+                        <p class="text-sm text-berryLight">Pick a special date & bond</p>
+                    </div>
+                    <button onclick="createNewPerson()" class="pill-btn bg-blush hover:bg-blushDark text-berry font-bold text-xs px-4 py-2.5 rounded-full flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus text-coral"></i> New Person
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Left: Name & Date -->
+                    <div class="space-y-5 bg-blush/60 p-5 rounded-3xl">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-2">Their Cute Name</label>
+                            <div class="relative">
+                                <input type="text" id="input-name" oninput="updateCurrentProfile('name', this.value)" placeholder="e.g. Ananya, Rahul, Mom..." 
+                                    class="w-full bg-white border-2 border-pink-100 focus:border-coral rounded-2xl px-4 py-3 text-berry font-bold text-base outline-none transition">
+                                <span class="right-4 top-3.5 text-lg">✨</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-2">Event Date</label>
+                            <input type="date" id="input-date" onchange="updateCurrentProfile('date', this.value)"
+                                class="w-full bg-white border-2 border-pink-100 focus:border-coral rounded-2xl px-4 py-3 text-berry font-bold text-base outline-none transition">
+                            <div class="flex gap-2 mt-2.5 flex-wrap">
+                                <button onclick="setQuickDate(5)" class="text-xs bg-white hover:bg-pink-50 text-berry font-semibold px-3 py-1.5 rounded-full border border-pink-100">In 5 Days ⚡</button>
+                                <button onclick="setQuickDate(7)" class="text-xs bg-white hover:bg-pink-50 text-berry font-semibold px-3 py-1.5 rounded-full border border-pink-100">In 1 Week 🔔</button>
+                                <button onclick="setQuickDate(14)" class="text-xs bg-white hover:bg-pink-50 text-berry font-semibold px-3 py-1.5 rounded-full border border-pink-100">In 2 Weeks 🌸</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Occasion & Relationship Pills -->
+                    <div class="space-y-5 bg-blush/60 p-5 rounded-3xl">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-2">Occasion</label>
+                            <div class="grid grid-cols-3 gap-2" id="occasion-pills">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-2">Relationship</label>
+                            <div class="grid grid-cols-3 gap-2" id="relation-pills">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: SAVE PREFERENCES -->
+            <div id="step-panel-2" class="step-panel hidden pop-in">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-berry">What do they adore? 💖</h2>
+                    <p class="text-sm text-berryLight">Tap hobbies, vibe & budget</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Hobbies / Interests -->
+                    <div class="lg:col-span-2 bg-blush/60 p-5 rounded-3xl">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-3">Tap Their Vibe & Hobbies (Pick 1–4)</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="hobby-pills">
+                            <!-- Injected via JS -->
+                        </div>
+
+                        <!-- Favorite Style / Brands -->
+                        <div class="mt-5 pt-4 border-t border-pink-200/50">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-2.5">Style Vibe</label>
+                            <div class="flex flex-wrap gap-2" id="brand-pills">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color & Budget -->
+                    <div class="space-y-5 bg-blush/60 p-5 rounded-3xl flex flex-col justify-between">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-berryLight mb-3">Favorite Color Palette</label>
+                            <div class="flex items-center gap-3 flex-wrap" id="color-swatches">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-pink-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase text-berryLight">Gift Budget</span>
+                                <span id="budget-display" class="font-cute text-2xl font-bold text-coral">₹1,500</span>
+                            </div>
+                            <input type="range" id="budget-slider" min="300" max="10000" step="100" value="1500" oninput="updateBudget(this.value)" class="w-full my-2">
+                            <div class="flex justify-between text-[11px] font-bold text-lilac mt-1">
+                                <span>₹300 (Cute)</span>
+                                <span>₹2,500 (Sweet)</span>
+                                <span>₹10,000 (Luxe)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: SMART REMINDER -->
+            <div id="step-panel-3" class="step-panel hidden pop-in">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-berry">Smart 7-Day Nudge 🔔</h2>
+                    <p class="text-sm text-berryLight">Never rush last-minute again</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <!-- Visual Countdown Card -->
+                    <div class="bg-gradient-to-br from-blush via-pink-50 to-white p-6 rounded-3xl border-2 border-pink-100 text-center relative overflow-hidden">
+                        <span id="countdown-badge" class="inline-block bg-berry text-white text-xs font-bold px-3.5 py-1 rounded-full mb-2">
+                            7 Days Left
+                        </span>
+                        <h3 id="reminder-headline" class="font-cute text-2xl font-bold text-berry">Nudge Date: Nov 18</h3>
+                        <p id="reminder-subtext" class="text-xs text-berryLight mt-1">1 week before the celebration</p>
+
+                        <!-- Visual Timeline Bar -->
+                        <div class="mt-6 bg-white p-4 rounded-2xl border border-pink-100 text-left">
+                            <div class="flex items-center justify-between text-xs font-bold text-berry mb-2">
+                                <span>Today 📍</span>
+                                <span class="text-coral">🔔 7-Day Nudge</span>
+                                <span>🎂 Event Day</span>
+                            </div>
+                            <div class="w-full h-3 bg-blushDark rounded-full overflow-hidden flex">
+                                <div class="w-1/2 bg-coral h-full rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notification Toggles -->
+                    <div class="space-y-3.5 bg-blush/60 p-5 rounded-3xl">
+                        <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-pink-100">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center text-lg">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </span>
+                                <div>
+                                    <h4 class="font-bold text-sm text-berry">WhatsApp Nudge</h4>
+                                    <p class="text-xs text-berryLight">7 days & 3 days before</p>
+                                </div>
+                            </div>
+                            <input type="checkbox" checked onchange="showToast('WhatsApp reminder updated! 💬')" class="w-5 h-5 accent-coral rounded cursor-pointer">
+                        </div>
+
+                        <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-pink-100">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-pink-100 text-coral flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-mobile-screen-button"></i>
+                                </span>
+                                <div>
+                                    <h4 class="font-bold text-sm text-berry">1-Week App Alert</h4>
+                                    <p class="text-xs text-berryLight">With instant gift links</p>
+                                </div>
+                            </div>
+                            <input type="checkbox" checked onchange="showToast('App alert active! 🔔')" class="w-5 h-5 accent-coral rounded cursor-pointer">
+                        </div>
+
+                        <button onclick="triggerTestNudge()" class="w-full pill-btn bg-berry hover:bg-berry/90 text-white font-bold text-sm py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Preview Cute Nudge Pop-up
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4: RECOMMENDATIONS -->
+            <div id="step-panel-4" class="step-panel hidden pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-berry">Picked Just For Them 🎁</h2>
+                        <p class="text-sm text-berryLight" id="rec-subtitle">Matched to their hobbies & budget</p>
+                    </div>
+                    <span class="text-xs font-bold bg-blush text-coral px-3.5 py-1.5 rounded-full">
+                        Tap a gift to see stores 🛍️
+                    </span>
+                </div>
+
+                <!-- Gift Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="recommendations-grid">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- STEP 5: WHERE TO BUY (Meesho, Amazon, Myntra, Flipkart, FNP, Nykaa) -->
+            <div id="step-panel-5" class="step-panel hidden pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-berry">Where to Buy 🛒</h2>
+                        <p class="text-sm text-berryLight">Compare speed vs savings & order directly</p>
+                    </div>
+
+                    <!-- Selected Gift Pill -->
+                    <div class="flex items-center gap-2 bg-blush px-4 py-2 rounded-full border border-pink-200">
+                        <span id="selected-gift-emoji" class="text-xl">🎧</span>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-berryLight block leading-none">Chosen Gift</span>
+                            <span id="selected-gift-title" class="text-xs font-bold text-berry">Pastel Wireless Headphones</span>
+                        </div>
+                        <button onclick="goToStep(4)" class="ml-2 text-xs text-coral font-bold underline">Change</button>
+                    </div>
+                </div>
+
+                <!-- Store Comparison Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="store-comparison-grid">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- STEP 6: DELIVERY PLANNING -->
+            <div id="step-panel-6" class="step-panel hidden pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-berry">Early Delivery Planner 🚚</h2>
+                        <p class="text-sm text-berryLight">Arrives days early — not just the cheapest!</p>
+                    </div>
+                </div>
+
+                <div id="delivery-planner-content">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- Bottom Step Navigation Bar -->
+            <div class="mt-8 pt-5 border-t border-pink-100 flex items-center justify-between">
+                <button id="btn-prev" onclick="prevStep()" class="pill-btn px-5 py-2.5 rounded-full bg-blush hover:bg-blushDark text-berry font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </button>
+
+                <div class="flex items-center gap-1.5" id="step-dots">
+                    <!-- Dots 1-6 -->
+                </div>
+
+                <button id="btn-next" onclick="nextStep()" class="pill-btn px-6 py-2.5 rounded-full bg-coral hover:bg-coralHover text-white font-bold text-sm shadow-md shadow-coral/30 flex items-center gap-2">
+                    <span id="btn-next-text">Save Preferences</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Application Logic -->
+    <script>
+        // Helper to format dates nicely
+        function addDays(baseDate, days) {
+            const d = new Date(baseDate);
+            d.setDate(d.getDate() + days);
+            return d;
+        }
+
+        function formatDateShort(dateStrOrObj) {
+            const d = new Date(dateStrOrObj);
+            return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+        }
+
+        function formatInputDate(dateObj) {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        const TODAY = new Date();
+
+        // Choices Data
+        const OCCASIONS = [
+            { id: 'Birthday', icon: '🎂', label: 'Birthday' },
+            { id: 'Anniversary', icon: '💖', label: 'Anniversary' },
+            { id: 'Wedding', icon: '💍', label: 'Wedding' },
+            { id: 'Festive', icon: '🪔', label: 'Festive' },
+            { id: 'Congrats', icon: '🎓', label: 'Congrats' },
+            { id: 'Just Because', icon: '🌸', label: 'Surprise' }
+        ];
+
+        const RELATIONS = [
+            { id: 'Bestie', icon: '👯‍♀️', label: 'Bestie' },
+            { id: 'Partner', icon: '💑', label: 'Partner' },
+            { id: 'Mom / Dad', icon: '🏡', label: 'Parent' },
+            { id: 'Sibling', icon: '🧸', label: 'Sibling' },
+            { id: 'Colleague', icon: '☕', label: 'Work Buddy' },
+            { id: 'Cousin', icon: '✨', label: 'Cousin' }
+        ];
+
+        const HOBBIES = [
+            { id: 'fashion', icon: '👗', label: 'Fashion & Kurtis' },
+            { id: 'beauty', icon: '💄', label: 'Skincare & Glow' },
+            { id: 'tech', icon: '🎧', label: 'Cute Tech' },
+            { id: 'decor', icon: '🕯️', label: 'Room Aesthetic' },
+            { id: 'coffee', icon: '🧋', label: 'Coffee & Treats' },
+            { id: 'jewelry', icon: '📿', label: 'Dainty Jewelry' },
+            { id: 'books', icon: '📚', label: 'Cozy Reader' },
+            { id: 'cakes', icon: '💐', label: 'Flowers & Cake' }
+        ];
+
+        const BRANDS = [
+            ' aesthetic pastel', 'handmade', 'ethnic chic', 'minimalist', 'korean vibe', 'branded luxe'
+        ];
+
+        const COLORS = [
+            { name: 'Rose Pink', hex: '#F472B6' },
+            { name: 'Lavender', hex: '#C084FC' },
+            { name: 'Sage Mint', hex: '#6EE7B7' },
+            { name: 'Butter Yellow', hex: '#FDE047' },
+            { name: 'Berry Red', hex: '#E04F5F' },
+            { name: 'Classic Black', hex: '#334155' }
+        ];
+
+        // Curated Gift Catalog mapped to Indian Platforms (Amazon, Meesho, Myntra, Flipkart, Nykaa, FNP)
+        const GIFT_CATALOG = [
+            {
+                id: 'g1',
+                title: 'Pastel Embroidered Kurti & Dupatta Set',
+                emoji: '👗',
+                category: 'fashion',
+                basePrice: 649,
+                tag: 'Trending on Meesho & Myntra',
+                searchQuery: 'pastel embroidered kurta set women',
+                recommendedStore: 'Meesho',
+                stores: [
+                    {
+                        name: 'Meesho',
+                        badge: 'Lowest Price 💰',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 549,
+                        deliveryDays: 5,
+                        Perk: 'Free Delivery • Best Value Ethnic',
+                        url: 'https://www.meesho.com/search?q='
+                    },
+                    {
+                        name: 'Myntra',
+                        badge: 'Express Fashion ⚡',
+                        badgeColor: 'bg-pink-100 text-coral',
+                        price: 899,
+                        deliveryDays: 2,
+                        Perk: 'M-Express 48hr Delivery • Top Brands',
+                        url: 'https://www.myntra.com/'
+                    },
+                    {
+                        name: 'Amazon.in',
+                        badge: 'Prime Safe 🛡️',
+                        badgeColor: 'bg-amber-100 text-amber-800',
+                        price: 799,
+                        deliveryDays: 2,
+                        Perk: 'Arrives Fast • Gift Wrap Option',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Flipkart',
+                        badge: 'Assured Choice ✅',
+                        badgeColor: 'bg-blue-100 text-blue-800',
+                        price: 699,
+                        deliveryDays: 3,
+                        Perk: 'Easy 7-Day Exchange',
+                        url: 'https://www.flipkart.com/search?q='
+                    }
+                ]
+            },
+            {
+                id: 'g2',
+                title: 'Cute Tulip Night Lamp & Aesthetic Mirror',
+                emoji: '🌷',
+                category: 'decor',
+                basePrice: 499,
+                tag: 'Viral Room Decor',
+                searchQuery: 'cute tulip night lamp aesthetic room decor gift',
+                recommendedStore: 'Meesho',
+                stores: [
+                    {
+                        name: 'Meesho',
+                        badge: 'Pocket Friendly 🎀',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 389,
+                        deliveryDays: 5,
+                        Perk: 'Unbeatable Decor Price • COD',
+                        url: 'https://www.meesho.com/search?q='
+                    },
+                    {
+                        name: 'Amazon.in',
+                        badge: 'Fastest Next-Day 🚀',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 599,
+                        deliveryDays: 1,
+                        Perk: '1-Day Prime Delivery • Gift Box',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Flipkart',
+                        badge: 'Value Combo ✨',
+                        badgeColor: 'bg-blue-100 text-blue-800',
+                        price: 479,
+                        deliveryDays: 3,
+                        Perk: 'Verified Seller Ratings',
+                        url: 'https://www.flipkart.com/search?q='
+                    }
+                ]
+            },
+            {
+                id: 'g3',
+                title: 'Korean Glass Skin Glow Gift Kit',
+                emoji: '💄',
+                category: 'beauty',
+                basePrice: 1199,
+                tag: 'Self-Care Favorite',
+                searchQuery: 'korean skincare gift set women lip tint mask',
+                recommendedStore: 'Nykaa',
+                stores: [
+                    {
+                        name: 'Nykaa',
+                        badge: '100% Authentic 💖',
+                        badgeColor: 'bg-pink-100 text-coral',
+                        price: 1150,
+                        deliveryDays: 2,
+                        Perk: 'Free Cute Pouch + Express Shipping',
+                        url: 'https://www.nykaa.com/search/result/?q='
+                    },
+                    {
+                        name: 'Amazon.in',
+                        badge: '1-Day Prime ⚡',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 1199,
+                        deliveryDays: 1,
+                        Perk: 'Guaranteed Early Arrival',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Meesho',
+                        badge: 'Budget Organizers 👛',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 499,
+                        deliveryDays: 5,
+                        Perk: 'Great for Makeup Organizers & Rollers',
+                        url: 'https://www.meesho.com/search?q='
+                    }
+                ]
+            },
+            {
+                id: 'g4',
+                title: 'Pastel Rose Bluetooth Headphones',
+                emoji: '🎧',
+                category: 'tech',
+                basePrice: 1499,
+                tag: 'Music & Cozy Vibes',
+                searchQuery: 'pastel pink wireless bluetooth headphones over ear',
+                recommendedStore: 'Amazon.in',
+                stores: [
+                    {
+                        name: 'Amazon.in',
+                        badge: '1-Day Prime 🚀',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 1499,
+                        deliveryDays: 1,
+                        Perk: 'Arrives Tomorrow • 1 Yr Warranty',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Flipkart',
+                        badge: 'SuperCoin Deal ⚡',
+                        badgeColor: 'bg-blue-100 text-blue-800',
+                        price: 1399,
+                        deliveryDays: 2,
+                        Perk: 'Open Box Inspection Delivery',
+                        url: 'https://www.flipkart.com/search?q='
+                    },
+                    {
+                        name: 'Meesho',
+                        badge: 'Cute Case Combo 🎀',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 699,
+                        deliveryDays: 5,
+                        Perk: 'Budget Friendly Pop Accessories',
+                        url: 'https://www.meesho.com/search?q='
+                    }
+                ]
+            },
+            {
+                id: 'g5',
+                title: 'Dainty Rose-Gold Butterfly Necklace Set',
+                emoji: '📿',
+                category: 'jewelry',
+                basePrice: 599,
+                tag: 'Anti-Tarnish Cute Box',
+                searchQuery: 'rose gold butterfly pendant necklace gift women',
+                recommendedStore: 'Meesho',
+                stores: [
+                    {
+                        name: 'Meesho',
+                        badge: 'Bestseller Under ₹300 💎',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 279,
+                        deliveryDays: 4,
+                        Perk: 'Set of 3 Chains • Huge Savings',
+                        url: 'https://www.meesho.com/search?q='
+                    },
+                    {
+                        name: 'Myntra',
+                        badge: 'Anti-Tarnish Luxe ✨',
+                        badgeColor: 'bg-pink-100 text-coral',
+                        price: 699,
+                        deliveryDays: 2,
+                        Perk: 'Comes in Gift-Ready Velvet Box',
+                        url: 'https://www.myntra.com/'
+                    },
+                    {
+                        name: 'Amazon.in',
+                        badge: 'Fastest Prime 🚀',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 549,
+                        deliveryDays: 1,
+                        Perk: 'Arrives 1 Day Early Guaranteed',
+                        url: 'https://www.amazon.in/s?k='
+                    }
+                ]
+            },
+            {
+                id: 'g6',
+                title: 'Pastel Roses Bouquet & Gourmet Truffle Hamper',
+                emoji: '💐',
+                category: 'cakes',
+                basePrice: 999,
+                tag: 'Same-Day Scheduled',
+                searchQuery: 'pink roses bouquet chocolate gift hamper',
+                recommendedStore: 'Ferns N Petals',
+                stores: [
+                    {
+                        name: 'Ferns N Petals',
+                        badge: 'Same-Day / Midnight 🎂',
+                        badgeColor: 'bg-rose-100 text-coral',
+                        price: 1099,
+                        deliveryDays: 0,
+                        Perk: 'Pre-Book Exact Date & Time Slot',
+                        url: 'https://www.fnp.com/search?qs='
+                    },
+                    {
+                        name: 'Amazon.in',
+                        badge: 'Choco Hamper Prime 🍫',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 799,
+                        deliveryDays: 1,
+                        Perk: 'Luxury Chocolate Box • Arrives Early',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Meesho',
+                        badge: 'Forever Artificial Roses 🌹',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 349,
+                        deliveryDays: 4,
+                        Perk: 'Keepsake Teddy & Rose Box',
+                        url: 'https://www.meesho.com/search?q='
+                    }
+                ]
+            },
+            {
+                id: 'g7',
+                title: 'Aesthetic Glass Iced Coffee Tumbler & Coaster',
+                emoji: '🧋',
+                category: 'coffee',
+                basePrice: 549,
+                tag: 'Cute Desk Companion',
+                searchQuery: 'aesthetic glass coffee tumbler with bamboo lid straw',
+                recommendedStore: 'Amazon.in',
+                stores: [
+                    {
+                        name: 'Meesho',
+                        badge: 'Steal Deal ₹299 🧋',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 299,
+                        deliveryDays: 5,
+                        Perk: 'Includes Glass Straw & Sleeve',
+                        url: 'https://www.meesho.com/search?q='
+                    },
+                    {
+                        name: 'Amazon.in',
+                        badge: 'Safe Bubble-Wrap Prime 🚀',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 499,
+                        deliveryDays: 1,
+                        Perk: 'Next-Day Safe Delivery',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Flipkart',
+                        badge: 'Combo Pack of 2 🎁',
+                        badgeColor: 'bg-blue-100 text-blue-800',
+                        price: 549,
+                        deliveryDays: 3,
+                        Perk: 'Fast 3-Day Shipping',
+                        url: 'https://www.flipkart.com/search?q='
+                    }
+                ]
+            },
+            {
+                id: 'g8',
+                title: 'Cozy Book Lover Box + Clip-On Reading Light',
+                emoji: '📚',
+                category: 'books',
+                basePrice: 799,
+                tag: 'Reader Aesthetic',
+                searchQuery: 'rechargeable book reading light cute bookmark gift',
+                recommendedStore: 'Amazon.in',
+                stores: [
+                    {
+                        name: 'Amazon.in',
+                        badge: '1-Day Book Store 🚀',
+                        badgeColor: 'bg-emerald-100 text-emerald-800',
+                        price: 699,
+                        deliveryDays: 1,
+                        Perk: 'Fastest Prime Delivery + Gift Note',
+                        url: 'https://www.amazon.in/s?k='
+                    },
+                    {
+                        name: 'Meesho',
+                        badge: 'Cute Metal Bookmarks 🌸',
+                        badgeColor: 'bg-purple-100 text-purple-800',
+                        price: 249,
+                        deliveryDays: 5,
+                        Perk: 'Feather Charm Bookmarks & Tote',
+                        url: 'https://www.meesho.com/search?q='
+                    }
+                ]
+            }
+        ];
+
+        // Pre-loaded Profiles so the app is immediately rich & interactive
+        let profiles = [
+            {
+                id: 'p1',
+                name: 'Ananya',
+                occasion: 'Birthday',
+                date: formatInputDate(addDays(TODAY, 7)), // 7 days away
+                relation: 'Bestie',
+                hobbies: ['fashion', 'decor', 'jewelry'],
+                brand: 'aesthetic pastel',
+                color: '#F472B6',
+                budget: 1200,
+                selectedGiftId: 'g1',
+                selectedStoreIndex: 0
+            },
+            {
+                id: 'p2',
+                name: 'Rohan',
+                occasion: 'Anniversary',
+                date: formatInputDate(addDays(TODAY, 4)), // 4 days away (tight delivery!)
+                relation: 'Partner',
+                hobbies: ['tech', 'coffee'],
+                brand: 'minimalist',
+                color: '#334155',
+                budget: 2000,
+                selectedGiftId: 'g4',
+                selectedStoreIndex: 0
+            },
+            {
+                id: 'p3',
+                name: 'Mom',
+                occasion: 'Surprise',
+                date: formatInputDate(addDays(TODAY, 10)),
+                relation: 'Mom / Dad',
+                hobbies: ['fashion', 'cakes', 'decor'],
+                brand: 'ethnic chic',
+                color: '#E04F5F',
+                budget: 1500,
+                selectedGiftId: 'g6',
+                selectedStoreIndex: 0
+            }
+        ];
+
+        let currentProfileIndex = 0;
+        let currentStep = 1;
+
+        const STEP_BUTTON_LABELS = {
+            1: 'Save Preferences',
+            2: 'Set Smart Reminder',
+            3: 'See Gift Ideas',
+            4: 'Compare Stores',
+            5: 'Check Delivery Plan',
+            6: 'Back to Step 1'
+        };
+
+        // Toast Helper
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function getActiveProfile() {
+            return profiles[currentProfileIndex];
+        }
+
+        // Render Top Profile Switcher Pills
+        function renderProfileSwitcher() {
+            const container = document.getElementById('profile-switcher');
+            const p = getActiveProfile();
+            document.getElementById('active-person-badge').textContent = `Planning for: ${p.name || 'Friend'} 💖`;
+
+            container.innerHTML = profiles.map((prof, idx) => {
+                const isActive = idx === currentProfileIndex;
+                const daysLeft = getDaysRemaining(prof.date);
+                return `
+                    <button onclick="switchProfile(${idx})" class="pill-btn flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${
+                        isActive 
+                        ? 'bg-berry text-white shadow-sm' 
+                        : 'bg-blush text-berry hover:bg-blushDark'
+                    }">
+                        <span>${prof.name || 'New'}</span>
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-coral text-white' : 'bg-white text-berry'}">${daysLeft}d</span>
+                    </button>
+                `;
+            }).join('') + `
+                <button onclick="createNewPerson()" class="pill-btn px-3 py-1.5 rounded-full bg-white border border-pink-200 text-coral hover:bg-pink-50 text-xs font-bold whitespace-nowrap">
+                    + Add
+                </button>
+            `;
+        }
+
+        function switchProfile(index) {
+            currentProfileIndex = index;
+            renderAll();
+            showToast(`Switched to ${getActiveProfile().name}'s plan! 💖`);
+        }
+
+        function createNewPerson() {
+            const newProf = {
+                id: 'p' + Date.now(),
+                name: 'Priya',
+                occasion: 'Birthday',
+                date: formatInputDate(addDays(TODAY, 8)),
+                relation: 'Bestie',
+                hobbies: ['beauty', 'jewelry'],
+                brand: 'aesthetic pastel',
+                color: '#F472B6',
+                budget: 1000,
+                selectedGiftId: 'g3',
+                selectedStoreIndex: 0
+            };
+            profiles.push(newProf);
+            currentProfileIndex = profiles.length - 1;
+            goToStep(1);
+            renderAll();
+            showToast('New event created! 🎉', '🌸');
+        }
+
+        function getDaysRemaining(dateStr) {
+            const eventDate = new Date(dateStr);
+            eventDate.setHours(0,0,0,0);
+            const now = new Date();
+            now.setHours(0,0,0,0);
+            const diff = Math.round((eventDate - now) / (1000 * 60 * 60 * 24));
+            return Math.max(0, diff);
+        }
+
+        // Step Navigation
+        function goToStep(stepNumber) {
+            currentStep = stepNumber;
+            for (let i = 1; i <= 6; i++) {
+                const panel = document.getElementById(`step-panel-${i}`);
+                const navCard = document.getElementById(`nav-step-${i}`);
+                if (i === stepNumber) {
+                    panel.classList.remove('hidden');
+                    navCard.classList.add('active');
+                } else {
+                    panel.classList.add('hidden');
+                    navCard.classList.remove('active');
+                }
+            }
+            renderBottomNav();
+            renderStepContent();
+        }
+
+        function nextStep() {
+            if (currentStep < 6) {
+                goToStep(currentStep + 1);
+            } else {
+                goToStep(1);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        function renderBottomNav() {
+            const prevBtn = document.getElementById('btn-prev');
+            prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+            document.getElementById('btn-next-text').textContent = STEP_BUTTON_LABELS[currentStep];
+
+            const dotsContainer = document.getElementById('step-dots');
+            let dotsHtml = '';
+            for (let i = 1; i <= 6; i++) {
+                dotsHtml += `<button onclick="goToStep(${i})" class="h-2.5 rounded-full transition-all ${
+                    i === currentStep ? 'w-7 bg-coral' : 'w-2.5 bg-blushDark hover:bg-lilac'
+                }"></button>`;
+            }
+            dotsContainer.innerHTML = dotsHtml;
+        }
+
+        // Step 1 Handlers
+        function updateCurrentProfile(key, val) {
+            const p = getActiveProfile();
+            p[key] = val;
+            renderProfileSwitcher();
+            if (key === 'date' || key === 'occasion' || key === 'relation') {
+                renderStep1();
+            }
+        }
+
+        function setQuickDate(daysFromNow) {
+            const target = formatInputDate(addDays(TODAY, daysFromNow));
+            document.getElementById('input-date').value = target;
+            updateCurrentProfile('date', target);
+            showToast(`Event set for ${daysFromNow} days from today! 📅`);
+        }
+
+        function renderStep1() {
+            const p = getActiveProfile();
+            document.getElementById('input-name').value = p.name;
+            document.getElementById('input-date').value = p.date;
+
+            document.getElementById('occasion-pills').innerHTML = OCCASIONS.map(occ => {
+                const active = p.occasion === occ.id;
+                return `
+                    <button onclick="updateCurrentProfile('occasion', '${occ.id}')" class="pill-btn p-2.5 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 border-2 transition ${
+                        active ? 'bg-coral text-white border-coral shadow-sm' : 'bg-white text-berry border-pink-100 hover:border-pink-200'
+                    }">
+                        <span class="text-lg">${occ.icon}</span>
+                        <span>${occ.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('relation-pills').innerHTML = RELATIONS.map(rel => {
+                const active = p.relation === rel.id;
+                return `
+                    <button onclick="updateCurrentProfile('relation', '${rel.id}')" class="pill-btn p-2.5 rounded-2xl text-xs font-bold flex flex-col items-center gap-1 border-2 transition ${
+                        active ? 'bg-berry text-white border-berry shadow-sm' : 'bg-white text-berry border-pink-100 hover:border-pink-200'
+                    }">
+                        <span class="text-lg">${rel.icon}</span>
+                        <span>${rel.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Step 2 Handlers
+        function toggleHobby(hobbyId) {
+            const p = getActiveProfile();
+            const idx = p.hobbies.indexOf(hobbyId);
+            if (idx > -1) {
+                if (p.hobbies.length > 1) p.hobbies.splice(idx, 1);
+            } else {
+                p.hobbies.push(hobbyId);
+            }
+            renderStep2();
+        }
+
+        function updateBudget(val) {
+            const p = getActiveProfile();
+            p.budget = Number(val);
+            document.getElementById('budget-display').textContent = `₹${Number(val).toLocaleString('en-IN')}`;
+        }
+
+        function renderStep2() {
+            const p = getActiveProfile();
+            document.getElementById('budget-slider').value = p.budget;
+            document.getElementById('budget-display').textContent = `₹${p.budget.toLocaleString('en-IN')}`;
+
+            document.getElementById('hobby-pills').innerHTML = HOBBIES.map(h => {
+                const active = p.hobbies.includes(h.id);
+                return `
+                    <button onclick="toggleHobby('${h.id}')" class="pill-btn p-3 rounded-2xl text-xs font-bold flex items-center gap-2 border-2 transition ${
+                        active ? 'bg-coral text-white border-coral shadow-sm' : 'bg-white text-berry border-pink-100 hover:border-pink-200'
+                    }">
+                        <span class="text-lg">${h.icon}</span>
+                        <span class="truncate">${h.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('brand-pills').innerHTML = BRANDS.map(b => {
+                const active = p.brand === b;
+                return `
+                    <button onclick="getActiveProfile().brand='${b}'; renderStep2();" class="pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold capitalize border transition ${
+                        active ? 'bg-berry text-white border-berry' : 'bg-white text-berry border-pink-100'
+                    }">
+                        ✨ ${b}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('color-swatches').innerHTML = COLORS.map(c => {
+                const active = p.color === c.hex;
+                return `
+                    <button onclick="getActiveProfile().color='${c.hex}'; renderStep2();" title="${c.name}"
+                        class="w-9 h-9 rounded-full border-4 transition transform ${active ? 'scale-125 border-berry shadow-md' : 'border-white hover:scale-110 shadow-sm'}"
+                        style="background-color: ${c.hex}">
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Step 3 Handlers
+        function renderStep3() {
+            const p = getActiveProfile();
+            const daysLeft = getDaysRemaining(p.date);
+            const eventDateObj = new Date(p.date);
+            const nudgeDateObj = addDays(eventDateObj, -7);
+
+            document.getElementById('countdown-badge').textContent = `${daysLeft} Days Until ${p.name}'s ${p.occasion}`;
+            document.getElementById('reminder-headline').textContent = daysLeft <= 7
+                ? `Nudge Active Today! 🚨`
+                : `1-Week Nudge: ${formatDateShort(nudgeDateObj)}`;
+            document.getElementById('reminder-subtext').textContent = `Celebration on ${formatDateShort(eventDateObj)} • Time to pick a gift early!`;
+        }
+
+        function triggerTestNudge() {
+            const p = getActiveProfile();
+            showToast(`🔔 Nudge: ${p.name}'s ${p.occasion} is in ${getDaysRemaining(p.date)} days! Tap Step 4 for gifts.`, '🎁');
+        }
+
+        // Step 4: Recommendations
+        function renderStep4() {
+            const p = getActiveProfile();
+            document.getElementById('rec-subtitle').textContent = `Matched for ${p.name} • Budget up to ₹${p.budget.toLocaleString('en-IN')}`;
+
+            // Sort gifts so matching hobbies come first
+            const sortedGifts = [...GIFT_CATALOG].sort((a, b) => {
+                const aMatch = p.hobbies.includes(a.category) ? 1 : 0;
+                const bMatch = p.hobbies.includes(b.category) ? 1 : 0;
+                return bMatch - aMatch;
+            });
+
+            document.getElementById('recommendations-grid').innerHTML = sortedGifts.map(gift => {
+                const isMatched = p.hobbies.includes(gift.category);
+                const isSelected = p.selectedGiftId === gift.id;
+                const minPrice = Math.min(...gift.stores.map(s => s.price));
+                const fastestDays = Math.min(...gift.stores.map(s => s.deliveryDays));
+
+                return `
+                    <div onclick="selectGiftAndBuy('${gift.id}')" class="cursor-pointer rounded-3xl p-5 border-2 transition relative group ${
+                        isSelected 
+                        ? 'bg-blush/90 border-coral shadow-md' 
+                        : 'bg-blush/40 hover:bg-blush border-pink-100'
+                    }">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition">
+                                ${gift.emoji}
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                                isMatched ? 'bg-coral text-white' : 'bg-white text-berryLight'
+                            }">
+                                ${isMatched ? '💖 Top Match' : gift.tag}
+                            </span>
+                        </div>
+
+                        <h3 class="font-cute text-base font-bold text-berry leading-snug mb-2">${gift.title}</h3>
+
+                        <div class="flex items-center justify-between text-xs font-bold text-berryLight mt-3 pt-3 border-t border-pink-200/60">
+                            <span>From <strong class="text-berry text-sm">₹${minPrice}</strong></span>
+                            <span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                ⚡ ${fastestDays === 0 ? 'Same Day' : fastestDays + 'd delivery'}
+                            </span>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between">
+                            <div class="flex gap-1 flex-wrap">
+                                ${gift.stores.map(s => `<span class="text-[10px] font-bold bg-white text-berry px-2 py-0.5 rounded-md border border-pink-100">${s.name}</span>`).join('')}
+                            </div>
+                            <span class="text-xs font-bold text-coral group-hover:translate-x-1 transition inline-flex items-center gap-1">
+                                Buy <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectGiftAndBuy(giftId) {
+            const p = getActiveProfile();
+            p.selectedGiftId = giftId;
+            p.selectedStoreIndex = 0;
+            goToStep(5);
+            showToast('Gift selected! Compare stores & delivery dates 🛍️');
+        }
+
+        // Step 5: Where to Buy (Meesho, Amazon, Flipkart, Myntra, Nykaa, FNP)
+        function renderStep5() {
+            const p = getActiveProfile();
+            const gift = GIFT_CATALOG.find(g => g.id === p.selectedGiftId) || GIFT_CATALOG[0];
+            const daysLeft = getDaysRemaining(p.date);
+
+            document.getElementById('selected-gift-emoji').textContent = gift.emoji;
+            document.getElementById('selected-gift-title').textContent = gift.title;
+
+            document.getElementById('store-comparison-grid').innerHTML = gift.stores.map((store, idx) => {
+                const arrivalDate = addDays(TODAY, store.deliveryDays);
+                const bufferDays = daysLeft - store.deliveryDays;
+                const arrivesOnTime = bufferDays >= 0;
+                const searchUrl = store.name === 'Myntra'
+                    ? `https://www.myntra.com/${encodeURIComponent(gift.searchQuery.replace(/\s+/g, '-'))}`
+                    : `${store.url}${encodeURIComponent(gift.searchQuery)}`;
+
+                return `
+                    <div class="rounded-3xl p-5 border-2 transition flex flex-col justify-between ${
+                        idx === p.selectedStoreIndex ? 'bg-blush/80 border-coral shadow-md' : 'bg-white border-pink-100 hover:border-pink-200'
+                    }">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-10 h-10 rounded-2xl bg-berry text-white font-cute font-bold flex items-center justify-center text-sm">
+                                        ${store.name.slice(0,2).toUpperCase()}
+                                    </span>
+                                    <div>
+                                        <h4 class="font-cute text-lg font-bold text-berry leading-none">${store.name}</h4>
+                                        <span class="text-xs text-berryLight font-semibold">${store.Perk}</span>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold px-3 py-1 rounded-full ${store.badgeColor}">
+                                    ${store.badge}
+                                </span>
+                            </div>
+
+                            <!-- Price & Arrival Box -->
+                            <div class="bg-white rounded-2xl p-3.5 border border-pink-100 flex items-center justify-between my-3">
+                                <div>
+                                    <span class="text-[11px] uppercase font-bold text-berryLight block">Price</span>
+                                    <span class="font-cute text-2xl font-bold text-berry">₹${store.price}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[11px] uppercase font-bold text-berryLight block">Est. Delivery</span>
+                                    <span class="text-sm font-bold ${arrivesOnTime ? 'text-emerald-600' : 'text-rose-600'}">
+                                        ${store.deliveryDays === 0 ? 'Today (Same-Day)' : formatDateShort(arrivalDate)}
+                                    </span>
+                                    <span class="block text-[11px] font-bold ${bufferDays >= 2 ? 'text-emerald-600' : bufferDays >= 0 ? 'text-amber-600' : 'text-rose-600'}">
+                                        ${bufferDays > 0 ? `✅ ${bufferDays} days early` : bufferDays === 0 ? '⚠️ Arrives on event day' : `❌ ${Math.abs(bufferDays)}d late`}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 mt-2">
+                            <button onclick="chooseStoreForTimeline(${idx})" class="pill-btn flex-1 bg-blush hover:bg-blushDark text-berry font-bold text-xs py-3 rounded-xl">
+                                📅 Plan Delivery
+                            </button>
+                            <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" 
+                               onclick="showToast('Opening ${store.name} to place your order! 🛍️')"
+                               class="pill-btn flex-1 bg-coral hover:bg-coralHover text-white font-bold text-xs py-3 rounded-xl text-center shadow-sm shadow-coral/30 flex items-center justify-center gap-1.5">
+                                Order on ${store.name} <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function chooseStoreForTimeline(storeIdx) {
+            const p = getActiveProfile();
+            p.selectedStoreIndex = storeIdx;
+            goToStep(6);
+        }
+
+        // Step 6: Delivery Planning (Early Arrival vs Cheapest comparison)
+        function renderStep6() {
+            const p = getActiveProfile();
+            const gift = GIFT_CATALOG.find(g => g.id === p.selectedGiftId) || GIFT_CATALOG[0];
+            const daysLeft = getDaysRemaining(p.date);
+            const eventDateObj = new Date(p.date);
+
+            // Find Fastest Store vs Cheapest Store
+            const fastestStore = [...gift.stores].sort((a, b) => a.deliveryDays - b.deliveryDays)[0];
+            const cheapestStore = [...gift.stores].sort((a, b) => a.price - b.price)[0];
+            const chosenStore = gift.stores[p.selectedStoreIndex] || fastestStore;
+
+            const arrivalDateObj = addDays(TODAY, chosenStore.deliveryDays);
+            const bufferDays = daysLeft - chosenStore.deliveryDays;
+            const cheapestBuffer = daysLeft - cheapestStore.deliveryDays;
+
+            // Smart recommendation: If cheapest arrives >= 2 days early, recommend cheapest! Otherwise recommend fastest.
+            const smartPick = cheapestBuffer >= 2 ? cheapestStore : fastestStore;
+            const smartUrl = smartPick.name === 'Myntra'
+                ? `https://www.myntra.com/${encodeURIComponent(gift.searchQuery.replace(/\s+/g, '-'))}`
+                : `${smartPick.url}${encodeURIComponent(gift.searchQuery)}`;
+
+            document.getElementById('delivery-planner-content').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Timeline Visual Card -->
+                    <div class="lg:col-span-2 bg-blush/60 p-6 rounded-3xl border border-pink-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div>
+                                <span class="text-xs font-bold uppercase text-coral">Selected Plan: ${chosenStore.name}</span>
+                                <h3 class="font-cute text-xl font-bold text-berry">${gift.emoji} ${gift.title}</h3>
+                            </div>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                                bufferDays >= 2 ? 'bg-emerald-100 text-emerald-800' : bufferDays >= 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'
+                            }">
+                                ${bufferDays >= 2 ? `🛡️ Safe Buffer: ${bufferDays} Days Early!` : bufferDays >= 0 ? '⚡ Tight Buffer: Order Today!' : '🚨 Too Slow for Event Date'}
+                            </span>
+                        </div>
+
+                        <!-- 3-Stop Visual Timeline -->
+                        <div class="grid grid-cols-3 gap-3 text-center my-6 relative">
+                            <div class="bg-white p-4 rounded-2xl border border-pink-100 shadow-sm">
+                                <span class="w-9 h-9 rounded-full bg-blush text-berry font-bold flex items-center justify-center mx-auto mb-2">🛒</span>
+                                <span class="text-[11px] font-bold uppercase text-berryLight block">1. Order Today</span>
+                                <strong class="text-sm text-berry">${formatDateShort(TODAY)}</strong>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-2xl border-2 border-coral shadow-sm">
+                                <span class="w-9 h-9 rounded-full bg-coral text-white font-bold flex items-center justify-center mx-auto mb-2">📦</span>
+                                <span class="text-[11px] font-bold uppercase text-coral block">2. Gift Arrives</span>
+                                <strong class="text-sm text-berry">${chosenStore.deliveryDays === 0 ? 'Today' : formatDateShort(arrivalDateObj)}</strong>
+                                <span class="block text-[10px] font-bold text-emerald-600 mt-0.5">Time to wrap 🎀</span>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-2xl border border-pink-100 shadow-sm">
+                                <span class="w-9 h-9 rounded-full bg-berry text-white font-bold flex items-center justify-center mx-auto mb-2">🎂</span>
+                                <span class="text-[11px] font-bold uppercase text-berryLight block">3. ${p.name}'s ${p.occasion}</span>
+                                <strong class="text-sm text-berry">${formatDateShort(eventDateObj)}</strong>
+                            </div>
+                        </div>
+
+                        <!-- Switch Between Cheapest vs Fastest -->
+                        <div class="bg-white p-4 rounded-2xl border border-pink-100 flex flex-wrap items-center justify-between gap-3">
+                            <div class="text-xs font-bold text-berry">
+                                💡 <strong>Smart Tip:</strong> ${
+                                    cheapestBuffer >= 2 
+                                    ? `${cheapestStore.name} (₹${cheapestStore.price}) still arrives ${cheapestBuffer} days early — you save money & get it on time!`
+                                    : `${cheapestStore.name} takes ${cheapestStore.deliveryDays} days. Pick ${fastestStore.name} (${fastestStore.deliveryDays}d) so it arrives before ${formatDateShort(eventDateObj)}!`
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Checkout Action Card -->
+                    <div class="bg-gradient-to-b from-blush to-white p-6 rounded-3xl border-2 border-pink-200 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block bg-coral text-white text-[11px] font-bold px-3 py-1 rounded-full mb-3">
+                                ✨ Best Early-Arrival Pick
+                            </span>
+                            <h4 class="font-cute text-2xl font-bold text-berry">${smartPick.name}</h4>
+                            <p class="text-xs text-berryLight font-semibold mt-1">${smartPick.Perk}</p>
+
+                            <div class="my-5 pt-4 border-t border-pink-200/60 space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-berryLight font-semibold">Est. Price:</span>
+                                    <strong class="text-berry font-cute text-lg">₹${smartPick.price}</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-berryLight font-semibold">Arrives By:</span>
+                                    <strong class="text-emerald-700">${formatDateShort(addDays(TODAY, smartPick.deliveryDays))}</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-berryLight font-semibold">Early Buffer:</span>
+                                    <strong class="text-coral">${Math.max(0, daysLeft - smartPick.deliveryDays)} Days Before Event</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <a href="${smartUrl}" target="_blank" rel="noopener noreferrer"
+                               onclick="showToast('Redirecting to ${smartPick.name}! 🎁')"
+                               class="w-full pill-btn bg-coral hover:bg-coralHover text-white font-bold text-sm py-4 rounded-2xl shadow-lg shadow-coral/30 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bag-shopping"></i> Place Order on ${smartPick.name}
+                            </a>
+                            <button onclick="goToStep(5)" class="w-full pill-btn bg-white hover:bg-pink-50 text-berry font-bold text-xs py-2.5 rounded-xl border border-pink-200">
+                                View All Stores (Meesho / Amazon / Myntra)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStepContent() {
+            if (currentStep === 1) renderStep1();
+            if (currentStep === 2) renderStep2();
+            if (currentStep === 3) renderStep3();
+            if (currentStep === 4) renderStep4();
+            if (currentStep === 5) renderStep5();
+            if (currentStep === 6) renderStep6();
+        }
+
+        function renderAll() {
+            renderProfileSwitcher();
+            renderBottomNav();
+            renderStepContent();
+        }
+
+        // Initialize on load
+        window.onload = function () {
+            renderAll();
+        };
+    </script>
+</body>
+</html>
